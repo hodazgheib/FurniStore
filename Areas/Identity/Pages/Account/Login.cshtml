@@ -1,0 +1,87 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<div class="untree_co-section">
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-lg-6">
+
+                <div class="text-center mb-5">
+                    <h2 class="section-title">Log in</h2>
+                    <p>Sign in to your FurniStore account.</p>
+                </div>
+
+                <form id="account" method="post">
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Input.Email"></label>
+                        <input asp-for="Input.Email"
+                               class="form-control"
+                               autocomplete="username" />
+                        <span asp-validation-for="Input.Email"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Input.Password"></label>
+                        <input asp-for="Input.Password"
+                               class="form-control"
+                               autocomplete="current-password" />
+                        <span asp-validation-for="Input.Password"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input asp-for="Input.RememberMe"
+                               class="form-check-input" />
+
+                        <label asp-for="Input.RememberMe"
+                               class="form-check-label">
+                            Remember me
+                        </label>
+                    </div>
+
+                    <button id="login-submit"
+                            type="submit"
+                            class="btn btn-primary w-100">
+                        Log in
+                    </button>
+
+                    <div class="text-center mt-4">
+
+                        <p>
+                            <a asp-page="./ForgotPassword">
+                                Forgot your password?
+                            </a>
+                        </p>
+
+                        <p>
+                            Don't have an account?
+                            <a asp-page="./Register"
+                               asp-route-returnUrl="@Model.ReturnUrl">
+                                Register here
+                            </a>
+                        </p>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,58 @@
+﻿@model FurniStore.Models.Product
+
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="hero">
+    <div class="container">
+        <div class="row justify-content-between">
+            <div class="col-lg-5">
+                <div class="intro-excerpt">
+                    <h1>@Model.Name</h1>
+                    <p>Product Details</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 
+
+<div class="untree_co-section">
+    <div class="container">
+        <div class="row">
+
+            <div class="col-lg-6">
+                <img src="~/images/@Model.ImageUrl"
+                     class="img-fluid rounded"
+                     alt="@Model.Name">
+            </div>
+
+            <div class="col-lg-6">
+
+                <h2>@Model.Name</h2>
+
+                <h3 class="text-success mb-4">
+                    $@Model.Price.ToString("F2")
+                </h3>
+
+                <p>
+                    @Model.Description
+                </p>
+
+                <br />
+
+                <a asp-controller="Cart"
+                   asp-action="Add"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-black">
+                    Add to Cart
+                </a>
+                <a asp-action="Index" class="btn btn-outline-black ms-2">
+                    Back to Shop
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+</div>

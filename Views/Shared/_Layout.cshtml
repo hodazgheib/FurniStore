@@ -1,0 +1,444 @@
+﻿@using Microsoft.AspNetCore.Identity
+
+@{
+    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="author" content="Untree.co" />
+    <meta name="description" content="" />
+    <meta name="keywords" content="bootstrap, bootstrap4" />
+
+    <link rel="shortcut icon" href="~/favicon.png" />
+
+    <title>@ViewData["Title"] - FurniStore</title>
+
+    <link href="~/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet" />
+    <link href="~/css/tiny-slider.css" rel="stylesheet" />
+    <link href="~/css/style.css" rel="stylesheet" />
+</head>
+<body>
+    <header>
+        <nav class="custom-navbar navbar navbar-expand-md navbar-dark bg-dark" aria-label="Furni navigation bar">
+
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    Furni<span>.</span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarsFurni"
+                        aria-controls="navbarsFurni"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarsFurni">
+
+                    <ul class="custom-navbar-nav navbar-nav ms-auto mb-2 mb-md-0">
+
+                        <li class="nav-item @(currentController == "Home" ? "active" : "")">
+                            <a class="nav-link"
+                               asp-controller="Home"
+                               asp-action="Index">
+                                Home
+                            </a>
+                        </li>
+
+                        <li class="nav-item @(currentController == "Products" ? "active" : "")">
+                            <a class="nav-link"
+                               asp-controller="Products"
+                               asp-action="Index">
+                                Shop
+                            </a>
+                        </li>
+
+                        <li class="nav-item @(currentController == "About" ? "active" : "")">
+                            <a class="nav-link"
+                               asp-controller="About"
+                               asp-action="Index">
+                                About us
+                            </a>
+                        </li>
+                        <li class="nav-item @(currentController == "Services" ? "active" : "")">
+                            <a class="nav-link"
+                               asp-controller="Services"
+                               asp-action="Index">
+                                Services
+                            </a>
+                        </li>
+                        <li class="nav-item @(currentController == "Blog" ? "active" : "")">
+                            <a class="nav-link"
+                               asp-controller="Blog"
+                               asp-action="Index">
+                                Blog
+                            </a>
+                        </li>
+                        <li class="nav-item @(currentController == "Contact" ? "active" : "")">
+                            <a class="nav-link"
+                               asp-controller="Contact"
+                               asp-action="Index">
+                                Contact us
+                            </a>
+                        </li>
+
+                    </ul>
+                    <ul class="custom-navbar-cta navbar-nav mb-2 mb-md-0 ms-5">
+
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <span class="nav-link text-white">
+                                    @User.Identity.Name
+                                </span>
+                            </li>
+
+                            <li class="nav-item">
+                                <form asp-area="Identity"
+                                      asp-page="/Account/Logout"
+                                      method="post"
+                                      class="d-inline">
+
+                                    <button type="submit"
+                                            class="btn btn-link nav-link text-white">
+                                        Logout
+                                    </button>
+
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li>
+                                <a asp-area="Identity"
+                                   asp-page="/Account/Login"
+                                   class="nav-link">
+                                    <img src="~/images/user.svg" alt="Login">
+                                </a>
+                            </li>
+                        }
+
+                        <li>
+                            <a asp-controller="Cart"
+                               asp-action="Index"
+                               class="nav-link">
+                                <img src="~/images/cart.svg" alt="Cart">
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </div>
+            </div>
+
+        </nav>
+    </header>
+    <main role="main">
+        @RenderBody()
+    </main> 
+
+    <!-- End Blog Section -->
+    <!-- Start Footer Section -->
+    <footer class="footer-section">
+        <div class="container relative">
+
+            <div class="sofa-img">
+                <img src="~/images/sofa.png" alt="Sofa" class="img-fluid">
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div id="newsletter" class="subscription-form">
+                        <h3 class="d-flex align-items-center">
+                            <span class="me-1">
+                                <img src="~/images/envelope-outline.svg" alt="Newsletter" class="img-fluid">
+                            </span>
+                            <span>Subscribe to Newsletter</span>
+                        </h3>
+
+                        <form asp-controller="Newsletter"
+                              asp-action="Subscribe"
+                              method="post"
+                              class="row g-3">
+
+                            <div class="col-auto">
+                                <input type="text"
+                                       name="name"
+                                       class="form-control"
+                                       placeholder="Enter your name"
+                                       required />
+                            </div>
+
+                            <div class="col-auto">
+                                <input type="email"
+                                       name="email"
+                                       class="form-control"
+                                       placeholder="Enter your email"
+                                       required />
+                            </div>
+
+                            <div class="col-auto">
+                                <button type="submit"
+                                        class="btn btn-primary">
+                                    <span class="fa fa-paper-plane"></span>
+                                </button>
+                            </div>
+
+                        </form>
+
+                        @if (TempData["NewsletterMessage"] != null)
+                        {
+                            <div class="alert alert-success mt-3">
+                                @TempData["NewsletterMessage"]
+                            </div>
+                        }
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-5 mb-5">
+
+                <div class="col-lg-4">
+
+                    <div class="mb-4 footer-logo-wrap">
+                        <a asp-controller="Home"
+                           asp-action="Index"
+                           class="footer-logo">
+                            Furni<span>.</span>
+                        </a>
+                    </div>
+
+                    <p class="mb-4">
+                        FurniStore offers high-quality furniture with modern designs,
+                        fast delivery, and excellent customer service.
+                    </p>
+
+                    <ul class="list-unstyled custom-social">
+
+                        <li>
+                            <a href="https://www.facebook.com"
+                               target="_blank">
+                                <span class="fa fa-brands fa-facebook-f"></span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="https://twitter.com"
+                               target="_blank">
+                                <span class="fa fa-brands fa-twitter"></span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="https://www.instagram.com"
+                               target="_blank">
+                                <span class="fa fa-brands fa-instagram"></span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="https://www.linkedin.com"
+                               target="_blank">
+                                <span class="fa fa-brands fa-linkedin"></span>
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </div>
+
+                <div class="col-lg-8">
+
+                    <div class="row links-wrap">
+
+                        <div class="col-6 col-sm-6 col-md-3">
+
+                            <ul class="list-unstyled">
+
+                                <li>
+                                    <a asp-controller="About"
+                                       asp-action="Index">
+                                        About us
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a asp-controller="Services"
+                                       asp-action="Index">
+                                        Services
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a asp-controller="Blog"
+                                       asp-action="Index">
+                                        Blog
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a asp-controller="Contact"
+                                       asp-action="Index">
+                                        Contact us
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                        <div class="col-6 col-sm-6 col-md-3">
+
+                            <ul class="list-unstyled">
+
+                                <li>
+                                    <a asp-controller="Contact"
+                                       asp-action="Index">
+                                        Support
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a asp-controller="Blog"
+                                       asp-action="Index">
+                                        Knowledge Base
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a asp-controller="Contact"
+                                       asp-action="Index">
+                                        Live Chat
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                        <div class="col-6 col-sm-6 col-md-3">
+
+                            <ul class="list-unstyled">
+
+                                <li>
+                                    <a asp-controller="About"
+                                       asp-action="Index">
+                                        Jobs
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a asp-controller="About"
+                                       asp-action="Index">
+                                        Our Team
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a asp-controller="About"
+                                       asp-action="Index">
+                                        Leadership
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a asp-controller="Home"
+                                       asp-action="Index">
+                                        Privacy Policy
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                        <div class="col-6 col-sm-6 col-md-3">
+
+                            <ul class="list-unstyled">
+
+                                <li>
+                                    <a asp-controller="Products"
+                                       asp-action="Index">
+                                        Nordic Chair
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a asp-controller="Products"
+                                       asp-action="Index">
+                                        Kruzo Aero
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a asp-controller="Products"
+                                       asp-action="Index">
+                                        Ergonomic Chair
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="border-top copyright">
+
+                <div class="row pt-4">
+
+                    <div class="col-lg-6">
+
+                        <p class="mb-2 text-center text-lg-start">
+                            © @DateTime.Now.Year FurniStore. All Rights Reserved.
+                        </p>
+
+                    </div>
+
+                    <div class="col-lg-6 text-center text-lg-end">
+
+                        <ul class="list-unstyled d-inline-flex ms-auto">
+
+                            <li class="me-4">
+                                <a asp-controller="Home"
+                                   asp-action="Index">
+                                    Terms &amp; Conditions
+                                </a>
+                            </li>
+
+                            <li>
+                                <a asp-controller="Home"
+                                   asp-action="Index">
+                                    Privacy Policy
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- End Footer Section -->
+    <script src="~/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/tiny-slider.js"></script>
+    <script src="~/js/custom.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
