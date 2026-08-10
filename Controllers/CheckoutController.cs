@@ -15,15 +15,41 @@ namespace FurniStore.Controllers
         }
 
         [HttpGet]
-        public IActionResult Index()
+        public IActionResult Index(string? couponCode)
         {
-            decimal total = CartController.Cart.Sum(item => item.Product.Price * item.Quantity);
+            decimal subtotal = CartController.Cart.Sum(
+                item => item.Product.Price * item.Quantity);
 
-            ViewBag.Subtotal = total;
-            ViewBag.Discount = 0;
+            decimal discount = 0;
+            decimal total = subtotal;
+
+            var model = new CheckoutViewModel();
+
+            if (!string.IsNullOrWhiteSpace(couponCode))
+            {
+                model.CouponCode = couponCode;
+
+                var coupon = _context.Coupons
+                    .FirstOrDefault(c => c.Code == couponCode);
+
+                if (coupon != null)
+                {
+                    discount = subtotal * (coupon.DiscountPercentage / 100);
+                    total = subtotal - discount;
+                }
+                else
+                {
+                    ModelState.AddModelError(
+                        "CouponCode",
+                        "Invalid coupon code.");
+                }
+            }
+
+            ViewBag.Subtotal = subtotal;
+            ViewBag.Discount = discount;
             ViewBag.Total = total;
 
-            return View(new CheckoutViewModel());
+            return View(model);
         }
         [HttpPost]
         public IActionResult Index(CheckoutViewModel model, string action)
@@ -73,9 +99,17 @@ namespace FurniStore.Controllers
 
             Order order = new Order
             {
-                CustomerName = model.CustomerName,
-                Email = model.Email,
+                Country = model.Country,
+                FirstName = model.FirstName,
+                LastName = model.LastName,
+                CompanyName = model.CompanyName,
                 Address = model.Address,
+                Apartment = model.Apartment,
+                StateCountry = model.StateCountry,
+                PostalZip = model.PostalZip,
+                Email = model.Email,
+                Phone = model.Phone,
+                OrderNotes = model.OrderNotes,
                 OrderDate = DateTime.Now,
                 TotalAmount = total
             };

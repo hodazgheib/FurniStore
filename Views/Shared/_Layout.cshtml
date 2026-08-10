@@ -92,12 +92,7 @@
 
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
-                            <li class="nav-item">
-                                <span class="nav-link text-white">
-                                    @User.Identity.Name
-                                </span>
-                            </li>
-
+                            
                             <li class="nav-item">
                                 <form asp-area="Identity"
                                       asp-page="/Account/Logout"
