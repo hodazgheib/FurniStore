@@ -3,7 +3,12 @@
 @{
     ViewData["Title"] = "Cart";
 }
-
+@if (TempData["CartMessage"] != null)
+{
+    <div class="alert alert-warning">
+        @TempData["CartMessage"]
+    </div>
+}
 <!-- Start Hero Section -->
 <div class="hero">
     <div class="container">

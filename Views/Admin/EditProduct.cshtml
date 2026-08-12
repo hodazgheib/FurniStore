@@ -1,0 +1,97 @@
+﻿@model FurniStore.Models.Product
+
+@{
+    ViewData["Title"] = "Edit Product";
+}
+
+<div class="container mt-5 mb-5" style="max-width: 700px;">
+
+    <h2 class="mb-4">Edit Product</h2>
+
+    <form asp-controller="Admin"
+          asp-action="EditProduct"
+          method="post"
+          enctype="multipart/form-data">
+
+        <input asp-for="Id" type="hidden" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Name">Product Name</label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Price">Price</label>
+            <input asp-for="Price"
+                   type="number"
+                   step="0.01"
+                   class="form-control" />
+            <span asp-validation-for="Price"
+                  class="text-danger"></span>
+        </div> 
+        <div class="form-group mb-3">
+            <label asp-for="Quantity">Quantity in Stock</label>
+
+            <input asp-for="Quantity"
+                   type="number"
+                   min="0"
+                   class="form-control" />
+
+            <span asp-validation-for="Quantity"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Description">Description</label>
+            <textarea asp-for="Description"
+                      class="form-control"
+                      rows="4"></textarea>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <div class="mb-3">
+                <label>Current Image</label><br />
+
+                <img src="~/images/@Model.ImageUrl"
+                     style="max-width:150px;"
+                     alt="@Model.Name" />
+            </div>
+        }
+
+        <div class="form-group mb-4">
+            <label>Change Image</label>
+
+            <input type="file"
+                   name="imageFile"
+                   class="form-control"
+                   accept="image/*" />
+
+            <small class="text-muted">
+                Leave this empty to keep the current image.
+            </small>
+        </div>
+
+        <button type="submit" class="btn btn-dark">
+            Save Changes
+        </button>
+
+        <a asp-controller="Admin"
+           asp-action="Products"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

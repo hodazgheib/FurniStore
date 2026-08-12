@@ -1,0 +1,117 @@
+﻿@model FurniStore.Models.Order
+
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<div class="container mt-5 mb-5">
+
+    <h2 class="mb-4">Order #@Model.Id</h2>
+
+    <div class="card shadow p-4 mb-4">
+
+        <h4>Customer Information</h4>
+
+        <hr />
+
+        <p>
+            <strong>Name:</strong>
+            @Model.FirstName @Model.LastName
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            @Model.Email
+        </p>
+
+        <p>
+            <strong>Phone:</strong>
+            @Model.Phone
+        </p>
+
+        <p>
+            <strong>Address:</strong>
+            @Model.Address
+            @if (!string.IsNullOrEmpty(Model.Apartment))
+            {
+                <span>, @Model.Apartment</span>
+            }
+        </p>
+
+        <p>
+            <strong>State / Country:</strong>
+            @Model.StateCountry, @Model.Country
+        </p>
+
+        <p>
+            <strong>Postal / ZIP:</strong>
+            @Model.PostalZip
+        </p>
+
+        <p>
+            <strong>Order Date:</strong>
+            @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")
+        </p>
+
+        @if (!string.IsNullOrEmpty(Model.OrderNotes))
+        {
+            <p>
+                <strong>Order Notes:</strong>
+                @Model.OrderNotes
+            </p>
+        }
+
+    </div>
+
+    <div class="card shadow p-4 mb-4">
+
+        <h4>Products</h4>
+
+        <hr />
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model.OrderItems)
+                {
+                    <tr>
+                        <td>@item.Product?.Name</td>
+
+                        <td>@item.Quantity</td>
+
+                        <td>
+                            $@item.UnitPrice.ToString("F2")
+                        </td>
+
+                        <td>
+                            $@((item.UnitPrice * item.Quantity).ToString("F2"))
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="text-end">
+            <h4>
+                Total:
+                $@Model.TotalAmount.ToString("F2")
+            </h4>
+        </div>
+
+    </div>
+
+    <a asp-controller="Admin"
+       asp-action="Orders"
+       class="btn btn-secondary">
+        Back to Orders
+    </a>
+
+</div>

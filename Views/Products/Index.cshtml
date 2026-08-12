@@ -45,15 +45,24 @@
 							$@product.Price
 						</strong>
 
-						<a asp-controller="Cart"
-						   asp-action="Add"
-						   asp-route-id="@product.Id"
-						   class="icon-cross">
+						@if (product.Quantity > 0)
+						{
+							
 
-							<img src="~/images/cross.svg"
-								 class="img-fluid">
-
-						</a>
+							<a asp-controller="Cart"
+							   asp-action="Add"
+							   asp-route-id="@product.Id"
+							   class="icon-cross">
+								<img src="~/images/cross.svg"
+									 class="img-fluid">
+							</a>
+						}
+						else
+						{
+							<span class="text-danger fw-bold d-block mt-2">
+								Out of Stock
+							</span>
+						}
 
 					</div>
 

@@ -476,7 +476,7 @@
 
                                     <tbody>
 
-                                        @foreach (var item in FurniStore.Controllers.CartController.Cart)
+                                        @foreach (var item in (List<FurniStore.Models.CartItem>)ViewBag.Cart)
                                         {
                                             <tr>
                                                 <td>

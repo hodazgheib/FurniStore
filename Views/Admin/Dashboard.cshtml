@@ -1,0 +1,103 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mt-5 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Admin Dashboard</h2>
+
+        <form asp-controller="Admin"
+              asp-action="Logout"
+              method="post">
+            <button type="submit" class="btn btn-danger">
+                Admin Logout
+            </button>
+        </form>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-5">
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-4 text-center">
+                <h5>Total Users</h5>
+                <h2>@ViewBag.TotalUsers</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-4 text-center">
+                <h5>Total Orders</h5>
+                <h2>@ViewBag.TotalOrders</h2>
+            </div>
+        </div> 
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-4 text-center">
+                <h5>Total Sales</h5>
+                <h2>$@(((decimal)ViewBag.TotalSales).ToString("F2"))</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Management -->
+    <h4 class="mb-3">Management</h4>
+
+    <div class="row">
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow p-4 text-center h-100">
+                <h5>Products</h5>
+                <p>Create and manage products.</p>
+
+                <a asp-controller="Admin"
+                   asp-action="Products"
+                   class="btn btn-dark">
+                    Manage Products
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow p-4 text-center h-100">
+                <h5>Coupons</h5>
+                <p>Create and manage coupons.</p>
+
+                <a asp-controller="Admin"
+                   asp-action="Coupons"
+                   class="btn btn-dark">
+                    Manage Coupons
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow p-4 text-center h-100">
+                <h5>Users</h5>
+                <p>View registered users.</p>
+
+                <a asp-controller="Admin"
+                   asp-action="Users"
+                   class="btn btn-dark">
+                    View Users
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow p-4 text-center h-100">
+                <h5>Orders</h5>
+                <p>View customer orders.</p>
+
+                <a asp-controller="Admin"
+                   asp-action="Orders"
+                   class="btn btn-dark">
+                    View Orders
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+</div>

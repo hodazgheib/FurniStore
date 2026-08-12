@@ -1,24 +1,40 @@
 ﻿using FurniStore.Data;
 using FurniStore.Models;
 using FurniStore.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace FurniStore.Controllers
 {
+    [Authorize]
     public class CheckoutController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<IdentityUser> _userManager;
 
-        public CheckoutController(ApplicationDbContext context)
+        public CheckoutController(
+            ApplicationDbContext context,
+            UserManager<IdentityUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         [HttpGet]
-        public IActionResult Index(string? couponCode)
+        public async Task<IActionResult> Index(string? couponCode)
         {
-            decimal subtotal = CartController.Cart.Sum(
-                item => item.Product.Price * item.Quantity);
+            var userId = _userManager.GetUserId(User);
+
+            var cart = await _context.CartItems
+                .Include(c => c.Product)
+                .Where(c => c.UserId == userId)
+                .ToListAsync();
+            ViewBag.Cart = cart;
+
+            decimal subtotal = cart.Sum(
+                item => item.Product!.Price * item.Quantity);
 
             decimal discount = 0;
             decimal total = subtotal;
@@ -29,8 +45,8 @@ namespace FurniStore.Controllers
             {
                 model.CouponCode = couponCode;
 
-                var coupon = _context.Coupons
-                    .FirstOrDefault(c => c.Code == couponCode);
+                var coupon = await _context.Coupons
+                    .FirstOrDefaultAsync(c => c.Code == couponCode);
 
                 if (coupon != null)
                 {
@@ -51,44 +67,60 @@ namespace FurniStore.Controllers
 
             return View(model);
         }
+
         [HttpPost]
-        public IActionResult Index(CheckoutViewModel model, string action)
+        public async Task<IActionResult> Index(
+            CheckoutViewModel model,
+            string action)
         {
+            var userId = _userManager.GetUserId(User);
+
+            var cart = await _context.CartItems
+                .Include(c => c.Product)
+                .Where(c => c.UserId == userId)
+                .ToListAsync();
+            ViewBag.Cart = cart;
+
+            decimal subtotal = cart.Sum(
+                item => item.Product!.Price * item.Quantity);
+
+            decimal discount = 0;
+            decimal total = subtotal;
+
             if (!ModelState.IsValid)
             {
-                ViewBag.Subtotal = CartController.Cart.Sum(item => item.Product.Price * item.Quantity);
-                ViewBag.Discount = 0;
-                ViewBag.Total = ViewBag.Subtotal;
+                ViewBag.Subtotal = subtotal;
+                ViewBag.Discount = discount;
+                ViewBag.Total = total;
 
                 return View(model);
             }
 
-            decimal total = CartController.Cart.Sum(item => item.Product.Price * item.Quantity);
-
-            decimal discount = 0;
-
             if (!string.IsNullOrWhiteSpace(model.CouponCode))
             {
-                var coupon = _context.Coupons
-                    .FirstOrDefault(c => c.Code == model.CouponCode);
+                var coupon = await _context.Coupons
+                    .FirstOrDefaultAsync(c => c.Code == model.CouponCode);
 
                 if (coupon != null)
                 {
-                    discount = total * (coupon.DiscountPercentage / 100);
-                    total -= discount;
+                    discount = subtotal * (coupon.DiscountPercentage / 100);
+                    total = subtotal - discount;
                 }
                 else
                 {
-                    ViewBag.Subtotal = CartController.Cart.Sum(item => item.Product.Price * item.Quantity);
+                    ViewBag.Subtotal = subtotal;
                     ViewBag.Discount = 0;
-                    ViewBag.Total = total;
+                    ViewBag.Total = subtotal;
 
-                    ModelState.AddModelError("CouponCode", "Invalid coupon code.");
+                    ModelState.AddModelError(
+                        "CouponCode",
+                        "Invalid coupon code.");
+
                     return View(model);
                 }
             }
 
-            ViewBag.Subtotal = CartController.Cart.Sum(item => item.Product.Price * item.Quantity);
+            ViewBag.Subtotal = subtotal;
             ViewBag.Discount = discount;
             ViewBag.Total = total;
 
@@ -115,11 +147,31 @@ namespace FurniStore.Controllers
             };
 
             _context.Orders.Add(order);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
             // Save each product in the order
-            foreach (var cartItem in CartController.Cart)
+            foreach (var cartItem in cart)
             {
+                if (cartItem.Product == null)
+                {
+                    continue;
+                }
+
+                // Final stock check before completing order
+                if (cartItem.Quantity > cartItem.Product.Quantity)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        $"Not enough stock available for {cartItem.Product.Name}.");
+
+                    ViewBag.Cart = cart;
+                    ViewBag.Subtotal = subtotal;
+                    ViewBag.Discount = discount;
+                    ViewBag.Total = total;
+
+                    return View(model);
+                }
+
                 OrderItem orderItem = new OrderItem
                 {
                     OrderId = order.Id,
@@ -129,12 +181,16 @@ namespace FurniStore.Controllers
                 };
 
                 _context.OrderItems.Add(orderItem);
+
+                // Reduce available stock
+                cartItem.Product.Quantity -= cartItem.Quantity;
             }
 
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
-            // Clear the cart
-            CartController.Cart.Clear();
+            // Clear ONLY the current user's cart
+            _context.CartItems.RemoveRange(cart);
+            await _context.SaveChangesAsync();
 
             return RedirectToAction("Success");
         }

@@ -16,5 +16,7 @@ namespace FurniStore.Models
         public string? Description { get; set; }
 
         public string? ImageUrl { get; set; }
+        [Required]
+        public int Quantity { get; set; }
     }
 }

@@ -15,9 +15,10 @@ namespace FurniStore.Data
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
         public DbSet<NewsletterSubscriber> NewsletterSubscribers { get; set; }
+
         public DbSet<Coupon> Coupons { get; set; }
 
-
+        public DbSet<CartItem> CartItems { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
